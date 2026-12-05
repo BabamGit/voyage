@@ -1,0 +1,21 @@
+# Fly.io — exemple de configuration (remplacez le nom de l'app). Déploiement : fly launch --copy-config && fly deploy
+app = "voyage-planner-exemple"
+primary_region = "cdg"
+
+[build]
+
+[env]
+  PORT = "8080"
+  DATA_DIR = "/data"
+  TRUST_PROXY = "1"
+
+[[mounts]]
+  source = "voyage_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0

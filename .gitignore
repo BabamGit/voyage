@@ -1,0 +1,24 @@
+node_modules
+dist
+/data
+public/pdfjs
+android/app/build/
+android/.gradle/
+android/build/
+ios/App/Pods/
+ios/App/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.p8
+.env
+.env.local
+.env.native
+.env.*
+!.env.example
+!.env*.example
+
+# sorties locales des scripts de capture de carte
+map-voyage-captures

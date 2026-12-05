@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f8ff" />
+  <meta name="description" content="Planifiez vos voyages : hôtels, activités et carte interactive." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Voyage" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="48x48" href="./icons/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>Voyage — Planificateur de voyage</title>
+</head>
+<body>
+  <div id="boot-loader" aria-hidden="true">
+    <div class="bl-logo"><img src="./icons/logo.png" width="64" height="64" alt=""></div>
+    <div class="bl-name">Voyage</div>
+    <div class="bl-bar"><span></span></div>
+  </div>
+  <style>
+    #boot-loader { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #0f1630; color: #eef1fb; font-family: system-ui, -apple-system, Roboto, sans-serif; transition: opacity .45s ease; }
+    #boot-loader.light { background: linear-gradient(180deg, #B7E3FB 0%, #ABE0FD 35%, #B7CAFA 70%, #E4C3EA 100%); color: #1f2a44; }
+    #boot-loader.hide { opacity: 0; pointer-events: none; }
+    #boot-loader .bl-logo { width: 88px; height: 88px; border-radius: 26px; display: grid; place-items: center;
+      background: linear-gradient(180deg, #FEE2CE 0%, #FDD2C7 36%, #FCA3A4 70%, #E78DA5 100%); box-shadow: 0 12px 40px -6px rgba(231,141,165,.7); animation: bl-pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+    #boot-loader .bl-logo img { animation: bl-fly 1.6s ease-in-out infinite; }
+    #boot-loader .bl-name { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; animation: bl-up .6s .15s ease both; }
+    #boot-loader .bl-bar { width: 120px; height: 4px; border-radius: 4px; background: rgba(231,141,165,.25); overflow: hidden; margin-top: 6px; }
+    #boot-loader .bl-bar span { display: block; width: 40%; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #FCA3A4, #E78DA5); animation: bl-slide 1.1s ease-in-out infinite; }
+    @keyframes bl-pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes bl-up { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes bl-fly { 0%,100% { transform: translate(-2px, 2px); } 50% { transform: translate(2px, -2px); } }
+    @keyframes bl-slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+  </style>
+  <script>
+    (function () { try {
+      var t = localStorage.getItem('voyage.theme');
+      // clair par défaut ; sombre / automatique seulement si l'utilisateur les a choisis (src/theme.js)
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (!dark) document.getElementById('boot-loader').classList.add('light');
+      window.__bootStart = Date.now();
+      setTimeout(function () { var el = document.getElementById('boot-loader'); if (el) el.remove(); }, 10000);
+    } catch (e) {} })();
+  </script>
+  <div id="app"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

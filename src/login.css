@@ -1,0 +1,94 @@
+/* ===================== Connexion (accounts.js, native.js) : look « app mobile » =====================
+   Ciel + logo en haut, feuille blanche aux coins arrondis, grands champs et grands boutons arrondis.
+   Sur ordinateur : même ciel en fond, la feuille devient une carte centrée. */
+.native-login { position: fixed; inset: 0; z-index: 9999; background: var(--bg); color: var(--text); }
+.native-login .nl-scroll {
+  position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.native-login .nl-hero {
+  position: relative; isolation: isolate; flex: none; box-sizing: border-box; width: 100%;
+  min-height: calc(250px + var(--safe-t)); padding: calc(36px + var(--safe-t)) 26px 62px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: var(--hero-tint), var(--hero-photo) center bottom / cover no-repeat, var(--cloud-1);
+}
+.native-login .nl-hero h1 { margin: 0; font-size: 2.85rem; font-weight: 740; letter-spacing: -.035em; line-height: 1.06; color: var(--hero-ink); }
+.native-login .nl-tag { margin: 8px 0 0 2px; color: color-mix(in srgb, var(--hero-ink) 78%, transparent); font-weight: 650; font-size: .98rem; }
+.native-login .nl-sheet {
+  position: relative; z-index: 2; box-sizing: border-box; flex: 1 0 auto; width: 100%; margin: -32px 0 0;
+  border-radius: var(--sheet-r, 30px) var(--sheet-r, 30px) 0 0; background: var(--sheet-bg, var(--surface));
+  padding: 26px 22px calc(28px + var(--safe-b)); display: grid; gap: 14px; align-content: start;
+  box-shadow: 0 -14px 32px -18px rgba(80, 100, 160, .35);
+}
+[data-theme='dark'] .native-login .nl-sheet { box-shadow: 0 -1px 0 rgba(255, 255, 255, .06), 0 -14px 32px -18px rgba(0, 0, 0, .6); }
+.native-login form { display: grid; gap: 12px; margin: 0; }
+.native-login form[hidden] { display: none; }
+
+.native-login .nl-head { display: grid; gap: 6px; }
+.native-login .nl-title { margin: 0; font-size: 1.7rem; font-weight: 760; letter-spacing: -.03em; line-height: 1.12; color: var(--text); }
+.native-login .nl-lead, .native-login .nl-sub { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+.native-login .nl-lead:empty { display: none; }
+.native-login .nl-sub b, .native-login .nl-lead b { color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.native-login .nl-err:empty { display: none; }
+.native-login .nl-err { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--danger-soft); color: var(--danger); font-size: .92rem; font-weight: 600; line-height: 1.4; }
+
+/* Grands champs */
+.native-login input {
+  box-sizing: border-box; width: 100%; min-height: 56px; padding: 0 18px; margin: 0;
+  font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2);
+  border: 1.5px solid transparent; border-radius: 18px; transition: border-color .15s, background .15s, box-shadow .15s;
+  -webkit-appearance: none; appearance: none;
+}
+.native-login input::placeholder { color: var(--muted); opacity: .9; }
+.native-login input:focus { outline: none; background: var(--surface); border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 24%, transparent); }
+.native-login input:focus-visible { outline: none; }
+
+/* Grands boutons arrondis */
+.native-login .btn { box-sizing: border-box; width: 100%; min-height: 56px; margin: 0; padding: 0 22px; border-radius: 999px; font-size: 1.02rem; font-weight: 700; letter-spacing: -.005em; }
+.native-login .btn.ghost { background: var(--surface); border: 1.5px solid var(--line); color: var(--text); }
+.native-login .btn.ghost:hover { background: var(--surface-2); }
+.native-login .btn:focus-visible, .native-login .al-links button:focus-visible { outline: 2.5px solid var(--primary-ink); outline-offset: 3px; }
+
+/* Google / Apple : même gabarit, mêmes arrondis */
+.native-login .al-providers { display: grid; gap: 12px; }
+.native-login .al-providers:empty { display: none; }
+.native-login .al-providers .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.native-login .al-google { background: #fff; color: #1f1f1f; border: 1.5px solid #dadce0; box-shadow: none; }
+.native-login .al-google:hover { background: #f7f8f8; }
+.native-login .al-apple { background: #000; color: #fff; border: 1.5px solid #000; box-shadow: none; }
+.native-login .al-apple:hover { background: #1b1b1b; }
+[data-theme='dark'] .native-login .al-apple { background: #fff; color: #000; border-color: #fff; }
+[data-theme='dark'] .native-login .al-apple:hover { background: #ececec; }
+.native-login .al-providers .btn svg { flex: none; width: 20px; height: 20px; }
+.native-login .al-gis { display: flex; justify-content: center; min-height: 44px; }
+.native-login .al-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .88rem; font-weight: 600; }
+.native-login .al-or::before, .native-login .al-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+/* Fournisseurs et « ou » seulement quand on choisit comment se connecter */
+.native-login[data-screen='confirm'] .al-providers, .native-login[data-screen='confirm'] .al-or,
+.native-login[data-screen='forgot'] .al-providers, .native-login[data-screen='forgot'] .al-or,
+.native-login[data-screen='reset'] .al-providers, .native-login[data-screen='reset'] .al-or,
+.native-login[data-screen='code'] .al-providers, .native-login[data-screen='code'] .al-or { display: none; }
+
+/* Code à 6 chiffres */
+.native-login .al-code input, .native-login [data-step='reset'] input[name='code'], .native-login [data-step='confirm'] input[name='code'] {
+  text-align: center; letter-spacing: .4em; font-size: 24px; font-weight: 700; text-indent: .4em;
+}
+.native-login .al-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; }
+.native-login .al-links button { min-height: 44px; padding: 0 6px; background: none; border: 0; color: var(--primary-ink); font: inherit; font-size: .95rem; font-weight: 650; cursor: pointer; }
+.native-login .al-offline { margin-top: 4px; }
+.native-login .nl-host { margin: 0; text-align: center; }
+.native-login .tiny { font-size: .78rem; line-height: 1.45; margin: 0; text-align: center; }
+.native-login .legal-login a { color: var(--primary-ink); font-weight: 700; }
+
+/* Ordinateur : le ciel remplit la fenêtre, la feuille devient une carte centrée */
+@media (min-width: 760px) {
+  .native-login { background: var(--hero-tint), var(--hero-photo) center bottom / cover no-repeat, var(--cloud-1); }
+  .native-login .nl-scroll { align-items: center; padding: 24px 20px; box-sizing: border-box; }
+  .native-login .nl-hero { width: min(460px, 100%); min-height: 0; padding: 0 6px 22px; margin-top: auto; background: none; align-items: flex-start; }
+  .native-login .nl-sheet {
+    width: min(460px, 100%); flex: none; margin: 0 0 auto; border-radius: 30px; padding: 30px 30px 28px;
+    box-shadow: 0 30px 60px -28px rgba(40, 60, 120, .55), 0 2px 6px rgba(40, 60, 120, .08);
+  }
+  [data-theme='dark'] .native-login .nl-sheet { box-shadow: 0 30px 60px -24px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06); }
+}
+@media (prefers-reduced-motion: reduce) { .native-login input, .native-login .btn { transition: none; } }

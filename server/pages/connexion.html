@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Téléphone · Voyage</title>
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<div class="card" style="max-width:480px">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2c.8 0 1.4.9 1.4 2v5.2l7.6 4.5v2l-7.6-2.3v4.9l2.2 1.6V21L12 20l-3.6 1v-1.1l2.2-1.6v-4.9L3 15.7v-2l7.6-4.5V4c0-1.1.6-2 1.4-2z"/></svg></span><strong>Voyage</strong></div>
+  <h1>Ouvrir sur le téléphone</h1>
+  <p class="sub">Même Wi-Fi que le PC. Installez d’abord le certificat HTTPS (une fois), puis connectez-vous avec le mot de passe.</p>
+  <div id="box"><p class="tiny">Chargement…</p></div>
+  <p class="tiny"><a href="/login">Page de connexion</a> · accessible aussi après installation du certificat en HTTPS.</p>
+</div>
+<script>
+fetch('/api/lan').then(r => r.json()).then(lan => {
+  const u = lan.urls || {};
+  const phone = u.lanHttps || u.lanHttp || location.origin;
+  const qr = lan.https || lan.urls ? `/qr.svg?u=${encodeURIComponent(phone + '/')}` : '';
+  document.getElementById('box').innerHTML = `
+    ${qr ? `<img class="qr" src="${qr}" width="200" height="200" alt="QR">` : ''}
+    <p class="url"><a href="${phone}/login">${phone}</a></p>
+    ${lan.https ? `
+    <p><a class="btn" style="text-decoration:none" href="/ca.crt" download="Voyage-Local-CA.crt">Télécharger le certificat</a></p>
+    <details open><summary>Android</summary><ol class="steps">
+      <li>Téléchargez le certificat.</li>
+      <li>Paramètres → Sécurité → Installer un certificat → Certificat CA.</li>
+      <li>Ouvrez l’adresse HTTPS ci-dessus, puis connectez-vous.</li>
+    </ol></details>
+    <details><summary>iPhone</summary><ol class="steps">
+      <li>Téléchargez → Autoriser.</li>
+      <li>Réglages → Général → VPN et gestion de l’appareil → Installer.</li>
+      <li>Réglages → Général → À propos → Réglages des certificats → activer Voyage Local CA.</li>
+      <li>Safari → adresse HTTPS → connexion.</li>
+    </ol></details>` : `<p class="tiny">HTTPS local indisponible sur ce serveur.</p>`}`;
+}).catch(() => { document.getElementById('box').innerHTML = '<p class="err show">Serveur injoignable.</p>'; });
+</script>
+</body></html>

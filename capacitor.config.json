@@ -1,0 +1,37 @@
+{
+  "appId": "app.voyage.planner",
+  "appName": "Voyage",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchShowDuration": 3000,
+      "backgroundColor": "#FDD2C7",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "launchFadeOutDuration": 200
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "backgroundColor": "#00000000"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_voyage",
+      "iconColor": "#E78DA5"
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      }
+    }
+  }
+}

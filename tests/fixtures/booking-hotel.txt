@@ -1,0 +1,17 @@
+Booking.com
+Votre réservation est confirmée !
+Merci Babam, votre réservation à l'Hôtel Lis Baixa est confirmée.
+
+Numéro de confirmation : 4127.553.981
+Code PIN : 2290
+
+Hôtel Lis Baixa
+Adresse : Rua dos Fanqueiros 26, 1100-231 Lisboa, Portugal
+
+Arrivée : lundi 10 mai 2027 (à partir de 15:00)
+Départ : jeudi 13 mai 2027 (jusqu'à 11:00)
+Votre réservation : 3 nuits, 1 chambre double
+Prix total : 412,50 €
+
+Annulation gratuite jusqu'au 3 mai 2027.
+Gérer ma réservation · Contacter l'établissement

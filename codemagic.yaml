@@ -1,0 +1,148 @@
+# Codemagic — builds iOS (sans Mac) et Android de l'app Voyage (Capacitor).
+# Doc : https://docs.codemagic.io/yaml-quick-start/building-an-ionic-app/
+#
+# À configurer UNE fois dans l'interface Codemagic (Team settings / app settings) — voir NATIVE-APP.md :
+#  1. Integrations → "Developer Portal" : clé API App Store Connect (Issuer ID, Key ID, fichier .p8).
+#     Nom de l'intégration utilisé ci-dessous : "Voyage ASC key"  (Apple Developer Program : 99 €/an)
+#  2. Code signing identities → iOS : laisser Codemagic créer/récupérer le certificat + profil "App Store"
+#     pour le bundle id app.voyage.planner (fetch automatique via la clé API).
+#  3. Code signing identities → Android keystores : téléverser le keystore d'upload, référence "voyage_upload".
+#  4. Environment variables, groupe "google_play" : GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (JSON du compte de service
+#     Google Play Console, compte développeur 25 $ une fois).
+#  5. Groupe "voyage_server" : VITE_API_BASE = https://<domaine-public-du-serveur> (sans / final).
+
+workflows:
+  ios-release:
+    name: iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Voyage ASC key
+    environment:
+      groups:
+        - voyage_server
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.voyage.planner
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: 0000000000 # à remplacer : "Apple ID" numérique de l'app dans App Store Connect
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: 'v*'
+    scripts:
+      - name: Dépendances
+        script: npm ci
+      - name: Build web (URL serveur = VITE_API_BASE)
+        script: |
+          test -n "$VITE_API_BASE" || { echo "VITE_API_BASE manquant (groupe voyage_server)"; exit 1; }
+          npm run build:native
+      - name: Capacitor sync iOS
+        script: npx cap sync ios
+      - name: Profils de signature
+        script: xcode-project use-profiles
+      - name: Numéro de build
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          cd ios/App && agvtool new-version -all $((LATEST + 1))
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false # passage en revue Apple : manuellement depuis App Store Connect
+
+  android-release:
+    name: Android → Play (test interne)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      groups:
+        - voyage_server
+        - google_play
+      node: 22
+      java: 21
+      android_signing:
+        - voyage_upload
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: 'v*'
+    scripts:
+      - name: Dépendances
+        script: npm ci
+      - name: Build web + sync Android
+        script: |
+          test -n "$VITE_API_BASE" || { echo "VITE_API_BASE manquant"; exit 1; }
+          npm run build:native
+          npx cap sync android
+      - name: SDK Android
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Build AAB signé (versionCode = BUILD_NUMBER)
+        script: cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/**/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
+
+  ios-unsigned:
+    name: iOS non signé (vérifie que le projet compile, sans compte Apple)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Dépendances
+        script: npm ci
+      - name: Build web (URL serveur de .env.native)
+        script: npm run build:native
+      - name: Capacitor sync iOS
+        script: npx cap sync ios
+      - name: Versions
+        script: xcodebuild -version && xcrun simctl list runtimes | tail -5
+      - name: Build simulateur (non signé)
+        script: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd-sim CODE_SIGNING_ALLOWED=NO build | tee /tmp/xcodebuild-sim.log | tail -40
+      - name: Build appareil Release (non signé)
+        script: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd-dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee /tmp/xcodebuild-dev.log | tail -40
+          cd build/dd-sim/Build/Products/Debug-iphonesimulator && zip -qr "$CM_BUILD_DIR/Voyage-simulator.app.zip" App.app
+    artifacts:
+      - Voyage-simulator.app.zip
+      - /tmp/xcodebuild-*.log
+
+  android-debug:
+    name: Android APK debug (sans compte)
+    instance_type: linux_x2
+    max_build_duration: 30
+    environment:
+      groups:
+        - voyage_server
+      node: 22
+      java: 21
+    scripts:
+      - npm ci
+      - npm run build:native && npx cap sync android
+      - echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - cd android && ./gradlew assembleDebug
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk

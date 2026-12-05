@@ -1,0 +1,17 @@
+# Render — Blueprint d'exemple. Attention : le disque persistant exige une offre payante
+# (les services gratuits Render perdent leurs fichiers à chaque redémarrage / mise en veille).
+services:
+  - type: web
+    name: voyage
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "1"
+    disk:
+      name: voyage-data
+      mountPath: /data
+      sizeGB: 1
